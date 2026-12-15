@@ -160,8 +160,9 @@ The owner's own frames (for example `--lxdJ-YiA`, `sBvR1rkDHl`) must not be edit
 Versioning is automatic via release-please (the owner does not want to manage versions). Conventional
 commits and conventional PR titles drive the bump; a release PR is kept open; merging it tags and
 publishes all five packages together. Never edit versions or changelogs by hand. The owner still has
-to add the `NPM_TOKEN` secret (and optionally `RELEASE_PLEASE_TOKEN`) and make sure the `@jeoooo` npm
-scope exists. Details in `docs/ddd.md` section 10a.
+to make sure the `@jeoooo` npm scope exists, bootstrap each package once, and set its trusted
+publisher on npmjs.com. There is deliberately **no `NPM_TOKEN`**: publishing uses npm Trusted
+Publishing (OIDC). `RELEASE_PLEASE_TOKEN` is optional. Details in `docs/ddd.md` section 10a.
 
 ## 8b. Runtime support (decided: Bun now, Deno later)
 

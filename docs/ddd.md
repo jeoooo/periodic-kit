@@ -233,16 +233,28 @@ Decided: versions are automated with [release-please](https://github.com/googlea
 - **Source of truth:** conventional commits on `main`. `feat` bumps minor, `fix` bumps patch, `feat!` or a
   `BREAKING CHANGE:` footer bumps major. While below 1.0, breaking changes bump minor.
 - **Flow:** release-please keeps one release PR open on `main` with the version bumps and changelogs.
-  Merging it creates the git tags and GitHub releases, then the `publish` job builds, tests and runs
-  `pnpm -r publish` to npm.
+  Merging it creates the git tags and GitHub releases, then the `publish` job tests, runs the
+  publish-readiness gates and runs `scripts/publish.mjs`, which publishes to npm.
 - **Linked versions:** all five packages move together (the `linked-versions` plugin) so users never
   juggle compatible versions; the `node-workspace` plugin rewrites `workspace:*` dependency ranges.
 - **Files:** `release-please-config.json`, `.release-please-manifest.json`,
   `.github/workflows/release.yml`; `pr-title.yml` enforces conventional PR titles because squash merges
   use the title as the commit message.
-- **Secrets the owner must add:** `NPM_TOKEN` (npm automation token) for publishing; optionally
-  `RELEASE_PLEASE_TOKEN` (a PAT or GitHub App token) because PRs opened with the default
-  `GITHUB_TOKEN` do not trigger CI on the release PR.
+- **npm auth: Trusted Publishing (OIDC), no npm token anywhere (decided).** npm itself recommends this for
+  CI and warns about long-lived tokens. The job has `id-token: write`; npm verifies the repo and the
+  workflow filename against the trusted publisher configured on each package. Consequences:
+  - the workflow file must stay named `release.yml`;
+  - each package needs a trusted publisher set once at npmjs.com (package, Settings, Trusted Publisher,
+    GitHub Actions, owner `jeoooo`, repository `periodic-kit`, workflow `release.yml`);
+  - npm >= 11.5.1 is required, so the job upgrades npm;
+  - `scripts/publish.mjs` runs `pnpm pack` (rewrites `workspace:*`) then `npm publish <tarball>
+    --provenance`, because npm is the client that performs the OIDC exchange;
+  - provenance attestations come with it for a public repo.
+- **Bootstrap:** a trusted publisher can only be set on a package that already exists on npm, so each
+  package's very first version is published once by the owner from a local terminal (with 2FA), then
+  its trusted publisher is configured. Everything after that is tokenless CI.
+- **Optional secret:** `RELEASE_PLEASE_TOKEN` (a PAT or GitHub App token), because PRs opened with the
+  default `GITHUB_TOKEN` do not trigger CI on the release PR.
 - **Prerequisite:** the `@jeoooo` scope must exist on npm and each package name must be free.
 
 ### Publish-readiness gates
@@ -256,7 +268,7 @@ publishing (`release.yml` runs `pnpm check:publish`). A failure blocks the relea
 | Package shape | `publint --strict` | Wrong `exports`/`main`/`types`, missing files, bad metadata |
 | Type resolution | `@arethetypeswrong/cli` (`esm-only` profile) | Types that do not resolve in node16/bundler modes |
 | Dependency audit | `pnpm audit --audit-level=moderate` | Known vulnerabilities; fails on moderate or higher |
-| Provenance | `NPM_CONFIG_PROVENANCE` | Publishes with an npm provenance attestation |
+| Provenance | `npm publish --provenance` (Trusted Publishing) | Publishes with an npm provenance attestation |
 
 Scripts: `pnpm check` (lint, build, typecheck, test) and `pnpm check:publish` (build, publint, types, audit).
 

@@ -43,8 +43,9 @@ jobs:
       - run: pnpm test
       # Same gate as CI: publint, are-the-types-wrong and audit must pass before anything is published.
       - run: pnpm check:publish
-      # Publishes only packages whose version is not on npm yet. workspace:* ranges become real versions.
-      - run: pnpm -r publish --access public --no-git-checks
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_CONFIG_PROVENANCE: "true"
+      # Trusted Publishing: no npm token. id-token: write (above) lets npm verify this exact repo and
+      # workflow file against the trusted publisher set on each package at npmjs.com. Keep this file
+      # named release.yml or that link breaks. Publishes only versions not on npm yet.
+      - name: Upgrade npm (Trusted Publishing needs npm >= 11.5.1)
+        run: npm install -g npm@latest
+      - run: node scripts/publish.mjs
