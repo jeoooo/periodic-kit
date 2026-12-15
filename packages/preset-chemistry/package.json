@@ -1,0 +1,45 @@
+{
+  "name": "@jeoooo/periodic-kit-preset-chemistry",
+  "version": "0.0.0",
+  "description": "The 118 chemical elements as a periodic-kit preset.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jeoooo/periodic-kit.git",
+    "directory": "packages/preset-chemistry"
+  },
+  "dependencies": {
+    "@jeoooo/periodic-kit-core": "workspace:*"
+  },
+  "homepage": "https://github.com/jeoooo/periodic-kit#readme",
+  "bugs": {
+    "url": "https://github.com/jeoooo/periodic-kit/issues"
+  },
+  "keywords": [
+    "periodic-table",
+    "web-components",
+    "custom-elements",
+    "headless",
+    "search"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "node",
+  "bump-minor-pre-major": true,
+  "bump-patch-for-minor-pre-major": false,
+  "pull-request-title-pattern": "chore: release${component} ${version}",
+  "plugins": [
+    {
+      "type": "node-workspace"
+    },
+    {
+      "type": "linked-versions",
+      "groupName": "periodic-kit",
+      "components": [
+        "periodic-kit-core",
+        "periodic-kit-elements",
+        "periodic-kit-preset-chemistry",
+        "periodic-kit-preset-example-tools",
+        "periodic-kit"
+      ]
+    }
+  ],
+  "packages": {
+    "packages/core": {
+      "component": "periodic-kit-core"
+    },
+    "packages/elements": {
+      "component": "periodic-kit-elements"
+    },
+    "packages/preset-chemistry": {
+      "component": "periodic-kit-preset-chemistry"
+    },
+    "packages/preset-example-tools": {
+      "component": "periodic-kit-preset-example-tools"
+    },
+    "packages/periodic-kit": {
+      "component": "periodic-kit"
+    }
+  }
+}

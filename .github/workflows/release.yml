@@ -1,0 +1,50 @@
+name: Release
+
+# release-please keeps a "release PR" open on main. It reads the conventional commits since the last
+# release, bumps every package version together, and writes the changelogs. Merging that PR tags
+# the release and publishes to npm. Nobody edits a version by hand.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    outputs:
+      releases_created: ${{ steps.rp.outputs.releases_created }}
+    steps:
+      - id: rp
+        uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          # Use a PAT or GitHub App token here if the release PR must trigger CI;
+          # PRs opened with the default GITHUB_TOKEN do not start other workflows.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+
+  publish:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.releases_created == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      # Same gate as CI: publint, are-the-types-wrong and audit must pass before anything is published.
+      - run: pnpm check:publish
+      # Publishes only packages whose version is not on npm yet. workspace:* ranges become real versions.
+      - run: pnpm -r publish --access public --no-git-checks
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: "true"

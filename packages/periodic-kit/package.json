@@ -1,0 +1,47 @@
+{
+  "name": "@jeoooo/periodic-kit",
+  "version": "0.0.0",
+  "description": "periodic-kit: headless periodic table with custom elements and the chemistry preset.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jeoooo/periodic-kit.git",
+    "directory": "packages/periodic-kit"
+  },
+  "dependencies": {
+    "@jeoooo/periodic-kit-core": "workspace:*",
+    "@jeoooo/periodic-kit-elements": "workspace:*",
+    "@jeoooo/periodic-kit-preset-chemistry": "workspace:*"
+  },
+  "homepage": "https://github.com/jeoooo/periodic-kit#readme",
+  "bugs": {
+    "url": "https://github.com/jeoooo/periodic-kit/issues"
+  },
+  "keywords": [
+    "periodic-table",
+    "web-components",
+    "custom-elements",
+    "headless",
+    "search"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "packages/core": "0.0.0",
+  "packages/elements": "0.0.0",
+  "packages/preset-chemistry": "0.0.0",
+  "packages/preset-example-tools": "0.0.0",
+  "packages/periodic-kit": "0.0.0"
+}
